@@ -1,0 +1,52 @@
+services:
+  internal-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.internal
+    container_name: internal-gateway
+    restart: unless-stopped
+    ports:
+      - "8405:8405"
+    depends_on:
+      - orders
+      - billing
+      - users
+    healthcheck:
+      test: ["CMD", "haproxy", "-c", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dmz_net
+      - internal_net
+
+  orders:
+    image: hashicorp/http-echo:1.0.0
+    container_name: orders
+    command: ["-listen=:8080", "-text={\"service\":\"orders\"}"]
+    restart: unless-stopped
+    networks:
+      - internal_net
+
+  billing:
+    image: hashicorp/http-echo:1.0.0
+    container_name: billing
+    command: ["-listen=:8080", "-text={\"service\":\"billing\"}"]
+    restart: unless-stopped
+    networks:
+      - internal_net
+
+  users:
+    image: hashicorp/http-echo:1.0.0
+    container_name: users
+    command: ["-listen=:8080", "-text={\"service\":\"users\"}"]
+    restart: unless-stopped
+    networks:
+      - internal_net
+
+networks:
+  dmz_net:
+    name: dmz_net
+    external: true
+  internal_net:
+    name: internal_net

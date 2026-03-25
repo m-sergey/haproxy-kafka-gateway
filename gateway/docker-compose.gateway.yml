@@ -1,0 +1,21 @@
+services:
+  external-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: external-gateway
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    healthcheck:
+      test: ["CMD", "haproxy", "-c", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dmz_net
+
+networks:
+  dmz_net:
+    name: dmz_net
+    external: true

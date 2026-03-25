@@ -1,0 +1,7 @@
+FROM haproxy:lts
+
+COPY prod-external-haproxy.cfg /usr/local/etc/haproxy/haproxy.cfg
+COPY prod-kafka_http_gateway.lua /etc/haproxy/kafka_http_gateway_prod.lua
+COPY certs/public.pem /etc/haproxy/certs/public.pem
+
+RUN haproxy -vv | grep -qi lua

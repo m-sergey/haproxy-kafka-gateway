@@ -1,0 +1,6 @@
+FROM haproxy:lts
+
+COPY prod-internal-haproxy.cfg /usr/local/etc/haproxy/haproxy.cfg
+COPY prod-kafka_worker.lua /etc/haproxy/kafka_worker_prod.lua
+
+RUN haproxy -vv | grep -qi lua
